@@ -1,0 +1,55 @@
+# After-fix EXPLAIN (ANALYZE, BUFFERS) — loadtest-lab
+# commit: a16779a
+# fix: migrations/002_orders_status_created_idx.sql (orders_status_created_at_id_idx)
+# captured_at: 2026-12-19T14:30:38Z
+# host: 2 vCPU, 3435 MiB RAM (shared VM)
+# seed: 300000 rows, scripts/seed.sql, setseed(0.42)
+
+== row count ==
+ orders 
+--------
+ 300000
+(1 row)
+
+== status distribution ==
+  status   |  rows  
+-----------+--------
+ cancelled |  45100
+ paid      | 119936
+ pending   |  60019
+ shipped   |  74945
+(4 rows)
+
+== indexes on orders ==
+            indexname            |                                                   indexdef                                                   
+---------------------------------+--------------------------------------------------------------------------------------------------------------
+ orders_pkey                     | CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)
+ orders_status_created_at_id_idx | CREATE INDEX orders_status_created_at_id_idx ON public.orders USING btree (status, created_at DESC, id DESC)
+(2 rows)
+
+== EXPLAIN (ANALYZE, BUFFERS): GET /orders?status=paid&limit=20 (first page) ==
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..3.28 rows=20 width=47) (actual time=0.075..0.134 rows=20 loops=1)
+   Buffers: shared hit=23
+   ->  Index Scan using orders_status_created_at_id_idx on orders  (cost=0.42..17238.22 rows=120590 width=47) (actual time=0.073..0.129 rows=20 loops=1)
+         Index Cond: (status = 'paid'::text)
+         Buffers: shared hit=23
+ Planning:
+   Buffers: shared hit=21
+ Planning Time: 0.585 ms
+ Execution Time: 0.218 ms
+(9 rows)
+
+== EXPLAIN (ANALYZE, BUFFERS): next page with cursor ==
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..3.58 rows=20 width=47) (actual time=0.063..0.167 rows=20 loops=1)
+   Buffers: shared hit=23
+   ->  Index Scan using orders_status_created_at_id_idx on orders  (cost=0.43..16901.76 rows=107211 width=47) (actual time=0.061..0.161 rows=20 loops=1)
+         Index Cond: ((status = 'paid'::text) AND (ROW(created_at, id) < ROW((now() - '10 days'::interval), '9000000000000'::bigint)))
+         Buffers: shared hit=23
+ Planning Time: 0.228 ms
+ Execution Time: 0.358 ms
+(7 rows)
+

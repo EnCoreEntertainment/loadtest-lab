@@ -1,0 +1,21 @@
+# Gitleaks configuration for the lab repository.
+# All credentials here are deliberately fake demo values (loadlab/admin/postgres)
+# used by docker-compose defaults, tests, README and run reports.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab-only demo credentials in compose defaults, docs, seeds and reports"
+paths = [
+  '''^\.env\.example$''',
+  '''^docker-compose\.yml$''',
+  '''^README\.md$''',
+  '''^README\.en\.md$''',
+  '''^ТЗ\.md$''',
+  '''^docs/.*''',
+  '''^scripts/seed\.sql$''',
+  '''^scripts/report\.py$''',
+  '''^scripts/run-k6\.sh$''',
+  '''^load/.*''',
+  '''^internal/.*_test\.go$''',
+]

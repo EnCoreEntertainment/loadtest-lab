@@ -1,0 +1,10 @@
+scenario: soak  run_id: soak-20261219T144302Z
+commit: 281bf29  tag: after-fix
+started: 2026-12-19T14:43:02Z  finished: 2026-12-19T14:55:04.692Z
+params: {"rps": 50, "duration": "12m", "post_ratio": 0.2, "think_min_ms": 100, "think_max_ms": 250}
+http_reqs=36001 rps=49.99 iterations=36001 dropped=0
+latency_ms p50=4.62 p95=26.01 p99=33.24 max=349.18  http_req_failed=0.000%  checks=100.000%
+  PASS http_req_failed: rate<0.01
+  PASS http_req_duration: p(95)<200
+  PASS http_req_duration: p(99)<400
+  PASS checks: rate>0.99

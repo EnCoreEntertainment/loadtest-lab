@@ -1,0 +1,20 @@
+# loadtest-lab run report
+scenario: stress
+run_id: stress-20261219T141531Z
+git_commit: 611aabf (git_tag: baseline)
+started_at: 2026-12-19T14:15:31Z  finished_at: 2026-12-19T14:19:38.111Z
+base_url: http://target:8080
+params: {"steps":[100,200,400,800],"step_duration":"1m","step_duration_ms":60000,"post_ratio":0.2,"think_min_ms":100,"think_max_ms":250}
+
+http_reqs: count=1935 rate=7.89/s
+iterations: count=1930 rate=7.87/s
+dropped_iterations: count=87327
+http_req_failed: rate=22.429%
+http_req_duration_ms: p50=16297.76 p95=59999.93 p99=60009.25 max=60040.77
+checks: rate=77.571%
+
+thresholds:
+  FAIL http_req_failed: rate<0.01
+  FAIL checks: rate>0.99
+  FAIL http_req_duration: p(95)<200
+  FAIL http_req_duration: p(99)<500

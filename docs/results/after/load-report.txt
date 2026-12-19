@@ -1,0 +1,10 @@
+scenario: load  run_id: load-20261219T143128Z
+commit: 281bf29  tag: after-fix
+started: 2026-12-19T14:31:28Z  finished: 2026-12-19T14:37:31.184Z
+params: {"rps": 100, "ramp_duration": "1m", "duration": "5m", "post_ratio": 0.2, "think_min_ms": 100, "think_max_ms": 250}
+http_reqs=32982 rps=91.55 iterations=32982 dropped=17
+latency_ms p50=5.70 p95=31.00 p99=85.80 max=977.80  http_req_failed=0.000%  checks=100.000%
+  PASS checks: rate>0.99
+  PASS http_req_duration: p(99)<400
+  PASS http_req_duration: p(95)<200
+  PASS http_req_failed: rate<0.01

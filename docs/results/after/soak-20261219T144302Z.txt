@@ -1,0 +1,21 @@
+# loadtest-lab run report
+scenario: soak
+run_id: soak-20261219T144302Z
+git_commit: 281bf29 (git_tag: after-fix)
+started_at: 2026-12-19T14:43:02Z  finished_at: 2026-12-19T14:55:04.692Z
+base_url: http://target:8080
+params: {"rps":50,"duration":"12m","post_ratio":0.2,"think_min_ms":100,"think_max_ms":250}
+
+http_reqs: count=36001 rate=49.99/s
+iterations: count=36001 rate=49.99/s
+dropped_iterations: count=n/a
+http_req_failed: rate=0.000%
+http_req_duration_ms: p50=4.62 p95=26.01 p99=33.24 max=349.18
+checks: rate=100.000%
+
+thresholds:
+  PASS http_req_failed: rate<0.01
+  PASS http_req_duration: p(95)<200
+  PASS http_req_duration: p(99)<400
+  PASS checks: rate>0.99
+  (all thresholds passed)

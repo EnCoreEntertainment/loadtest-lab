@@ -1,0 +1,20 @@
+# loadtest-lab run report
+scenario: load
+run_id: load-20261219T135332Z
+git_commit: 611aabf (git_tag: baseline)
+started_at: 2026-12-19T13:53:32Z  finished_at: 2026-12-19T13:59:45.421Z
+base_url: http://target:8080
+params: {"rps":100,"ramp_duration":"1m","duration":"5m","post_ratio":0.2,"think_min_ms":100,"think_max_ms":250}
+
+http_reqs: count=2809 rate=7.59/s
+iterations: count=2807 rate=7.58/s
+dropped_iterations: count=30065
+http_req_failed: rate=23.888%
+http_req_duration_ms: p50=16152.72 p95=60001.25 p99=60024.26 max=64778.88
+checks: rate=76.112%
+
+thresholds:
+  FAIL http_req_duration: p(95)<200
+  FAIL http_req_duration: p(99)<400
+  FAIL checks: rate>0.99
+  FAIL http_req_failed: rate<0.01

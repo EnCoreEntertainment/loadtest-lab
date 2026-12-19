@@ -1,0 +1,75 @@
+# Baseline EXPLAIN (ANALYZE, BUFFERS) — loadtest-lab
+# commit: 611aabf (tag: baseline)
+# captured_at: 2026-12-19T13:53:20Z
+# host: 2 vCPU, 3435 MiB RAM (shared VM)
+# seed: 300000 rows, scripts/seed.sql, setseed(0.42)
+
+== row count ==
+ orders 
+--------
+ 300000
+(1 row)
+
+== status distribution ==
+  status   |  rows  
+-----------+--------
+ cancelled |  45100
+ paid      | 119936
+ pending   |  60019
+ shipped   |  74945
+(4 rows)
+
+== indexes on orders ==
+  indexname  |                             indexdef                              
+-------------+-------------------------------------------------------------------
+ orders_pkey | CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)
+(1 row)
+
+== EXPLAIN (ANALYZE, BUFFERS): GET /orders?status=paid&limit=20 (first page) ==
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=6973.15..6975.49 rows=20 width=47) (actual time=180.202..196.589 rows=20 loops=1)
+   Buffers: shared hit=3181
+   ->  Gather Merge  (cost=6973.15..18527.93 rows=99034 width=47) (actual time=180.199..196.581 rows=20 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=3181
+         ->  Sort  (cost=5973.13..6096.92 rows=49517 width=47) (actual time=146.678..146.682 rows=16 loops=3)
+               Sort Key: created_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=3181
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 29kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..4655.50 rows=49517 width=47) (actual time=0.074..118.847 rows=39979 loops=3)
+                     Filter: (status = 'paid'::text)
+                     Rows Removed by Filter: 60021
+                     Buffers: shared hit=3093
+ Planning:
+   Buffers: shared hit=33
+ Planning Time: 2.194 ms
+ Execution Time: 197.039 ms
+(20 rows)
+
+== EXPLAIN (ANALYZE, BUFFERS): next page with cursor ==
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8077.28..8079.61 rows=20 width=47) (actual time=260.763..261.367 rows=20 loops=1)
+   Buffers: shared hit=3123
+   ->  Gather Merge  (cost=8077.28..18352.83 rows=88070 width=47) (actual time=260.759..261.359 rows=20 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=3123
+         ->  Sort  (cost=7077.26..7187.34 rows=44035 width=47) (actual time=196.617..196.621 rows=16 loops=3)
+               Sort Key: created_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=3123
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 29kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..5905.50 rows=44035 width=47) (actual time=0.170..168.192 rows=35522 loops=3)
+                     Filter: ((status = 'paid'::text) AND (ROW(created_at, id) < ROW((now() - '10 days'::interval), '9000000000000'::bigint)))
+                     Rows Removed by Filter: 64478
+                     Buffers: shared hit=3093
+ Planning Time: 0.210 ms
+ Execution Time: 264.806 ms
+(18 rows)
+

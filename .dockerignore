@@ -1,0 +1,10 @@
+.git
+.env
+.github
+docs
+dashboards
+provisioning
+prometheus
+load
+scripts
+*.md
